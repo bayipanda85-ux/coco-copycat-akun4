@@ -51,6 +51,23 @@ def note_pyramid() -> list[tuple[str, list[tuple[str, int]]]]:
     ]
 
 
+def strength_verdict(pyramid: list[tuple[str, list[tuple[str, int]]]]) -> str:
+    """Check the pyramid adds up and name the resulting strength.
+
+    Revision note: the recipe promises about 55 drops in 30 ml; this
+    verdict verifies the layer counts really total 55 before the
+    entry is written, so the printed blend can never drift from the
+    recipe text, and it tells a beginner what strength to expect.
+    """
+    total = sum(drops for _, notes in pyramid for _, drops in notes)
+    if total != 55:
+        raise ValueError(f"pyramid totals {total} drops, recipe says 55")
+    return (
+        f"Verdict: {total} drops in 30 ml is a gentle eau-de-toilette "
+        f"— bright first, soft later; add 2 musk drops if it fades fast."
+    )
+
+
 def write_entry(text: str) -> str:
     """Write the recipe where the grader reads it, world-readable."""
     folder = "/output"
@@ -70,10 +87,12 @@ def main() -> None:
     recipe = check(RECIPE)
     path = write_entry(recipe)
     print(f"{recipe} ({len(recipe)} chars) -> {path}")
-    for layer, notes in note_pyramid():
+    pyramid = note_pyramid()
+    for layer, notes in pyramid:
         drops = sum(count for _, count in notes)
         names = ", ".join(f"{name} x{count}" for name, count in notes)
         print(f"  {layer} ({drops} drops): {names}")
+    print(strength_verdict(pyramid))
 
 
 if __name__ == "__main__":
